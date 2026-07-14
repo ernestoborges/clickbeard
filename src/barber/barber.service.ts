@@ -1,11 +1,24 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { Barber } from './barber.model';
 import { CreateBarberDto } from './dto/create-barber.dto';
+import { Specialty } from '../specialty/specialty.model';
+import { BarberSpecialty } from '../specialty/barber-specialty.model';
 
 @Injectable()
 export class BarberService {
-  constructor(@InjectModel(Barber) private barberModel: typeof Barber) {}
+  constructor(
+    @InjectModel(Barber)
+    private barberModel: typeof Barber,
+    @InjectModel(Specialty)
+    private specialtyModel: typeof Specialty,
+    @InjectModel(BarberSpecialty)
+    private barberSpecialtyModel: typeof BarberSpecialty,
+  ) {}
 
   async create(data: CreateBarberDto) {
     return this.barberModel.create(data);
@@ -13,5 +26,44 @@ export class BarberService {
 
   async findAll() {
     return this.barberModel.findAll();
+  }
+
+  async updateSpecialties(barberId: string, specialtyIds: string[]) {
+    const barber = await this.barberModel.findByPk(barberId);
+    if (!barber) {
+      throw new NotFoundException('Barbeiro não encontrado');
+    }
+
+    const uniqueSpecialtyIds = [...new Set(specialtyIds)];
+
+    const specialties = await this.specialtyModel.findAll({
+      where: { id: uniqueSpecialtyIds },
+      attributes: ['id'],
+    });
+
+    const foundIds = new Set(specialties.map((specialty) => specialty.id));
+    const missingIds = uniqueSpecialtyIds.filter((id) => !foundIds.has(id));
+    if (missingIds.length > 0) {
+      throw new BadRequestException({
+        message: 'Uma ou mais especialidades não existem',
+        missingSpecialtyIds: missingIds,
+      });
+    }
+
+    await this.barberSpecialtyModel.destroy({ where: { barberId } });
+
+    if (uniqueSpecialtyIds.length > 0) {
+      await this.barberSpecialtyModel.bulkCreate(
+        uniqueSpecialtyIds.map((specialtyId) => ({
+          barberId,
+          specialtyId,
+        })),
+      );
+    }
+
+    return {
+      barberId,
+      specialtyIds: uniqueSpecialtyIds,
+    };
   }
 }

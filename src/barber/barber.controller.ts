@@ -1,9 +1,18 @@
-import { Controller, Post, Body, UseGuards, Get } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
 import { BarberService } from './barber.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../role/role.guard';
 import { Roles } from '../role/role.decorator';
 import { CreateBarberDto } from './dto/create-barber.dto';
+import { UpdateBarberSpecialtiesDto } from './dto/update-barber-specialties.dto';
 
 @Controller('barbers')
 export class BarberController {
@@ -19,5 +28,15 @@ export class BarberController {
   @Get()
   findAll() {
     return this.barberService.findAll();
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  @Put(':barberId/specialties')
+  updateSpecialties(
+    @Param('barberId') barberId: string,
+    @Body() data: UpdateBarberSpecialtiesDto,
+  ) {
+    return this.barberService.updateSpecialties(barberId, data.specialtyIds);
   }
 }

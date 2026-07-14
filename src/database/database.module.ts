@@ -5,6 +5,8 @@ import { User } from '../user/user.model';
 import { Role } from '../role/role.model';
 import { UserRole } from '../role/user-role.model';
 import { Barber } from '../barber/barber.model';
+import { Specialty } from '../specialty/specialty.model';
+import { BarberSpecialty } from '../specialty/barber-specialty.model';
 
 @Module({
   imports: [
@@ -21,7 +23,7 @@ import { Barber } from '../barber/barber.model';
         database: configService.get<string>('DB_NAME'),
         autoLoadModels: true,
         synchronize: true,
-        models: [User, Role, UserRole, Barber],
+        models: [User, Role, UserRole, Barber, Specialty, BarberSpecialty],
       }),
     }),
   ],
