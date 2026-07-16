@@ -1,31 +1,19 @@
-import { useUser } from "../hooks/useUser";
-import { useNavigate } from "react-router-dom";
-import { clearAuthToken } from "../lib/auth";
+import { useUser } from "../features/auth/hooks";
 
 export const Welcome = () => {
   const { data: user } = useUser();
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    clearAuthToken();
-    navigate("/login", { replace: true });
-  };
 
   return (
-    <main className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-      <section className="w-full max-w-xl rounded-xl bg-white p-8 shadow-md">
-        <h1 className="text-3xl font-semibold text-slate-900">
-          Olá {user?.name}
-        </h1>
-        <p className="mt-2 text-slate-600">Você está autenticado.</p>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="mt-6 rounded-md bg-slate-900 px-4 py-2 text-white"
-        >
-          Sair
-        </button>
-      </section>
-    </main>
+    <section className="rounded-xl bg-white p-8 shadow-md">
+      <p className="text-sm font-medium uppercase tracking-wide text-sky-700">
+        Página inicial
+      </p>
+      <h2 className="mt-2 text-2xl font-semibold text-slate-900">
+        Olá {user?.name}
+      </h2>
+      <p className="mt-2 text-slate-600">
+        Você está autenticado na plataforma.
+      </p>
+    </section>
   );
 };

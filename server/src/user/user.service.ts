@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { User } from './user.model';
 import { Role } from '../role/role.model';
@@ -92,6 +92,23 @@ export class UserService {
     });
 
     return users.map((user) => this.toUserListItem(user, fields));
+  }
+
+  async findOne(id: string, options?: FindAllOptions): Promise<UserListItem> {
+    const fields = this.resolveFields(options);
+    const includeRoles = fields.has('roles');
+
+    const user = await this.userModel.findByPk(id, {
+      include: includeRoles
+        ? [{ model: Role, attributes: ['name'], through: { attributes: [] } }]
+        : [],
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('Usuário não encontrado');
+    }
+
+    return this.toUserListItem(user, fields);
   }
 
   async findByEmail(email: string, includeRoles = false): Promise<User | null> {

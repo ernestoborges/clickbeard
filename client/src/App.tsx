@@ -1,7 +1,10 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { LoginForm } from "./components/LoginForm";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { LoginForm } from "./features/auth/components/LoginForm";
+import { AdminRoute } from "./components/AdminRoute";
 import { Welcome } from "./components/Welcome";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { MainLayout } from "./components/MainLayout";
+import { BarbersPage } from "./pages/BarbersPage";
 
 function App() {
   return (
@@ -12,10 +15,21 @@ function App() {
           path="/"
           element={
             <ProtectedRoute>
-              <Welcome />
+              <MainLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route index element={<Welcome />} />
+          <Route
+            path="barbeiros"
+            element={
+              <AdminRoute>
+                <BarbersPage />
+              </AdminRoute>
+            }
+          />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

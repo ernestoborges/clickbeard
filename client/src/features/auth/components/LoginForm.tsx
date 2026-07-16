@@ -2,25 +2,19 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLogin } from "../hooks/useLogin";
-import { useRegister } from "../hooks/useRegister";
-import { setAuthToken } from "../lib/auth";
-
-type FormData = {
-  name: string;
-  email: string;
-  password: string;
-};
+import { useLogin, useRegister, userQueryKey } from "../hooks";
+import { setAuthToken } from "../../../lib/auth";
+import type { AuthFormData } from "../types";
 
 export const LoginForm = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<"login" | "register">("login");
-  const { register, handleSubmit } = useForm<FormData>();
+  const { register, handleSubmit } = useForm<AuthFormData>();
   const loginMutation = useLogin();
   const registerMutation = useRegister();
 
-  const onSubmit = async (data: FormData) => {
+  const onSubmit = async (data: AuthFormData) => {
     try {
       if (mode === "register") {
         await registerMutation.mutateAsync({
@@ -36,7 +30,7 @@ export const LoginForm = () => {
       });
 
       setAuthToken(response.access_token);
-      await queryClient.invalidateQueries({ queryKey: ["user"] });
+      await queryClient.invalidateQueries({ queryKey: userQueryKey });
       navigate("/");
     } catch {
       return;
