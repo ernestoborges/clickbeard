@@ -14,6 +14,10 @@ type AvailabilityResponse = {
   availableSlots: string[];
 };
 
+type DeleteScheduleResponse = {
+  deleted: boolean;
+};
+
 const getApiErrorMessage = (data: unknown, fallback: string) => {
   if (!data || typeof data !== "object") {
     return fallback;
@@ -137,4 +141,28 @@ export const createSchedule = async (payload: CreateSchedulePayload) => {
   }
 
   return data as Schedule;
+};
+
+export const deleteSchedule = async (scheduleId: string) => {
+  const token = getAuthToken();
+  if (!token) {
+    throw new Error("Não autenticado");
+  }
+
+  const response = await fetch(`/schedules/${scheduleId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(
+      getApiErrorMessage(data, "Não foi possível cancelar o agendamento"),
+    );
+  }
+
+  return data as DeleteScheduleResponse;
 };

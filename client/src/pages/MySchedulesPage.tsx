@@ -4,10 +4,13 @@ import type { Barber, Specialty } from "../features/barbers/types";
 import { useUser } from "../features/auth/hooks";
 import {
   useCreateScheduleMutation,
+  useDeleteScheduleMutation,
   useMySchedulesQuery,
 } from "../features/schedules/hooks";
+import type { Schedule } from "../features/schedules/types";
 import { MySchedulesList } from "../features/schedules/components/MySchedulesList";
 import { NewScheduleModal } from "../features/schedules/components/NewScheduleModal";
+import { CancelScheduleModal } from "../features/schedules/components/CancelScheduleModal";
 
 const buildSpecialties = (barbers?: Barber[]) => {
   const specialtiesById = new Map<string, Specialty>();
@@ -27,6 +30,9 @@ const buildSpecialties = (barbers?: Barber[]) => {
 
 export default function MySchedulesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [scheduleToCancel, setScheduleToCancel] = useState<Schedule | null>(
+    null,
+  );
   const { data: user, isLoading: isLoadingUser } = useUser();
   const {
     data: barbers,
@@ -45,6 +51,10 @@ export default function MySchedulesPage() {
     setIsModalOpen(false);
   });
 
+  const deleteScheduleMutation = useDeleteScheduleMutation(() => {
+    setScheduleToCancel(null);
+  });
+
   const specialties = useMemo(() => buildSpecialties(barbers), [barbers]);
 
   const handleCreateSchedule = (payload: {
@@ -54,6 +64,19 @@ export default function MySchedulesPage() {
     date: string;
   }) => {
     createScheduleMutation.mutate(payload);
+  };
+
+  const handleOpenCancelModal = (schedule: Schedule) => {
+    setScheduleToCancel(schedule);
+    deleteScheduleMutation.reset();
+  };
+
+  const handleConfirmCancel = () => {
+    if (!scheduleToCancel) {
+      return;
+    }
+
+    deleteScheduleMutation.mutate(scheduleToCancel.id);
   };
 
   return (
@@ -109,6 +132,7 @@ export default function MySchedulesPage() {
               isLoading={isLoadingSchedules}
               isError={isSchedulesError}
               error={schedulesError}
+              onCancel={handleOpenCancelModal}
             />
           </div>
         ) : null}
@@ -123,6 +147,21 @@ export default function MySchedulesPage() {
           isPending={createScheduleMutation.isPending}
           onClose={() => setIsModalOpen(false)}
           onSubmit={handleCreateSchedule}
+        />
+      ) : null}
+
+      {scheduleToCancel ? (
+        <CancelScheduleModal
+          schedule={scheduleToCancel}
+          isPending={deleteScheduleMutation.isPending}
+          error={
+            deleteScheduleMutation.isError &&
+            deleteScheduleMutation.error instanceof Error
+              ? deleteScheduleMutation.error.message
+              : undefined
+          }
+          onClose={() => setScheduleToCancel(null)}
+          onConfirm={handleConfirmCancel}
         />
       ) : null}
     </section>

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createSchedule,
+  deleteSchedule,
   fetchAvailableSlots,
   fetchMySchedules,
   fetchSchedules,
@@ -48,6 +49,22 @@ export const useCreateScheduleMutation = (onSuccess?: () => void) => {
         queryKey: ["schedule-availability"],
       });
       await queryClient.invalidateQueries({ queryKey: ["schedules"] });
+      onSuccess?.();
+    },
+  });
+};
+
+export const useDeleteScheduleMutation = (onSuccess?: () => void) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deleteSchedule,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["my-schedules"] });
+      await queryClient.invalidateQueries({ queryKey: ["schedules"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["schedule-availability"],
+      });
       onSuccess?.();
     },
   });

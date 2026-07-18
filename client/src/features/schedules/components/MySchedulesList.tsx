@@ -6,6 +6,7 @@ type MySchedulesListProps = {
   isLoading: boolean;
   isError: boolean;
   error: unknown;
+  onCancel: (schedule: Schedule) => void;
 };
 
 export const MySchedulesList = ({
@@ -13,6 +14,7 @@ export const MySchedulesList = ({
   isLoading,
   isError,
   error,
+  onCancel,
 }: MySchedulesListProps) => {
   if (isLoading) {
     return <p className="text-slate-700">Carregando seus agendamentos...</p>;
@@ -44,7 +46,7 @@ export const MySchedulesList = ({
   return (
     <div className="space-y-3">
       {sortedSchedules.map((schedule) => (
-        <MyScheduleCard key={schedule.id} schedule={schedule} />
+        <MyScheduleCard key={schedule.id} schedule={schedule} onCancel={onCancel} />
       ))}
     </div>
   );
