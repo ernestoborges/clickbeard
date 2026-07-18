@@ -5,6 +5,7 @@ import { Welcome } from "./components/Welcome";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { MainLayout } from "./components/MainLayout";
 import { BarbersPage } from "./pages/BarbersPage";
+import SchedulePage from "./pages/SchedulePage";
 
 function App() {
   return (
@@ -25,6 +26,14 @@ function App() {
             element={
               <AdminRoute>
                 <BarbersPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="agendamento"
+            element={
+              <AdminRoute>
+                <SchedulePage />
               </AdminRoute>
             }
           />

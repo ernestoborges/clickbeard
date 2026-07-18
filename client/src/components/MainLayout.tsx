@@ -6,6 +6,13 @@ import { clearAuthToken } from "../lib/auth";
 const navBase =
   "block rounded-md px-3 py-2 text-sm font-medium transition-colors";
 
+const menuOptions = [
+  { label: "Boas-vindas", to: "/" },
+  { label: "Agendamento", to: "/agendamento" },
+];
+
+const adminOptions = [{ label: "Gerenciar barbeiros", to: "/barbeiros" }];
+
 export const MainLayout = () => {
   const navigate = useNavigate();
   const { data: user } = useUser();
@@ -21,31 +28,20 @@ export const MainLayout = () => {
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
-    <div className="min-h-screen bg-slate-100 text-left">
-      <div className="flex min-h-screen">
+    <div className="min-h-screen bg-slate-500 text-left">
+      <div className="flex h-screen overflow-hidden">
         <aside className="hidden w-64 border-r border-slate-200 bg-white p-4 md:flex md:flex-col">
           <p className="mb-6 text-lg font-semibold text-slate-900">
             ClickBeard
           </p>
 
           <nav className="space-y-2">
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                `${navBase} ${
-                  isActive
-                    ? "bg-sky-100 text-sky-800"
-                    : "text-slate-700 hover:bg-slate-100"
-                }`
-              }
-            >
-              Boas-vindas
-            </NavLink>
-
-            {isAdmin ? (
+            {menuOptions.map((option) => (
               <NavLink
-                to="/barbeiros"
+                key={option.to}
+                to={option.to}
+                end={option.to === "/"}
+                onClick={closeMenu}
                 className={({ isActive }) =>
                   `${navBase} ${
                     isActive
@@ -54,9 +50,27 @@ export const MainLayout = () => {
                   }`
                 }
               >
-                Gerenciar barbeiros
+                {option.label}
               </NavLink>
-            ) : null}
+            ))}
+            {isAdmin
+              ? adminOptions.map((option) => (
+                  <NavLink
+                    key={option.to}
+                    to={option.to}
+                    onClick={closeMenu}
+                    className={({ isActive }) =>
+                      `${navBase} ${
+                        isActive
+                          ? "bg-sky-100 text-sky-800"
+                          : "text-slate-700 hover:bg-slate-100"
+                      }`
+                    }
+                  >
+                    {option.label}
+                  </NavLink>
+                ))
+              : null}
           </nav>
 
           <div className="mt-auto rounded-md bg-slate-50 p-3">
@@ -72,7 +86,7 @@ export const MainLayout = () => {
           </div>
         </aside>
 
-        <div className="flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-20 border-b border-slate-200 bg-white px-4 py-3 md:hidden">
             <div className="flex items-center justify-between">
               <p className="text-base font-semibold text-slate-900">
@@ -101,24 +115,11 @@ export const MainLayout = () => {
                   ClickBeard
                 </p>
                 <nav className="space-y-2">
-                  <NavLink
-                    to="/"
-                    end
-                    onClick={closeMenu}
-                    className={({ isActive }) =>
-                      `${navBase} ${
-                        isActive
-                          ? "bg-sky-100 text-sky-800"
-                          : "text-slate-700 hover:bg-slate-100"
-                      }`
-                    }
-                  >
-                    Boas-vindas
-                  </NavLink>
-
-                  {isAdmin ? (
+                  {menuOptions.map((option) => (
                     <NavLink
-                      to="/barbeiros"
+                      key={option.to}
+                      to={option.to}
+                      end={option.to === "/"}
                       onClick={closeMenu}
                       className={({ isActive }) =>
                         `${navBase} ${
@@ -128,9 +129,27 @@ export const MainLayout = () => {
                         }`
                       }
                     >
-                      Gerenciar barbeiros
+                      {option.label}
                     </NavLink>
-                  ) : null}
+                  ))}
+                  {isAdmin
+                    ? adminOptions.map((option) => (
+                        <NavLink
+                          key={option.to}
+                          to={option.to}
+                          onClick={closeMenu}
+                          className={({ isActive }) =>
+                            `${navBase} ${
+                              isActive
+                                ? "bg-sky-100 text-sky-800"
+                                : "text-slate-700 hover:bg-slate-100"
+                            }`
+                          }
+                        >
+                          {option.label}
+                        </NavLink>
+                      ))
+                    : null}
                 </nav>
 
                 <div className="mt-6 rounded-md bg-slate-50 p-3">
@@ -150,7 +169,7 @@ export const MainLayout = () => {
             </div>
           ) : null}
 
-          <main className="p-4 md:p-8">
+          <main className="h-full min-w-0 p-4 md:p-8">
             <Outlet />
           </main>
         </div>
