@@ -14,7 +14,7 @@ type FindAllOptions = {
 type UserListItem = Partial<UserResponseDto>;
 
 const DEFAULT_FIELDS: UserField[] = ['name', 'email'];
-const ALLOWED_FIELDS: UserField[] = ['name', 'email', 'roles'];
+const ALLOWED_FIELDS: UserField[] = ['id', 'name', 'email', 'roles'];
 
 @Injectable()
 export class UserService {
@@ -51,6 +51,10 @@ export class UserService {
 
   private toUserListItem(user: User, fields: Set<UserField>): UserListItem {
     const response: UserListItem = {};
+
+    if (fields.has('id')) {
+      response.id = user.id;
+    }
 
     if (fields.has('name')) {
       response.name = user.name;

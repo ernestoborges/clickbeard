@@ -25,6 +25,14 @@ export class ScheduleController {
     return this.scheduleService.findAll(date);
   }
 
+  @Get('availability')
+  findAvailability(
+    @Query('barberId') barberId: string,
+    @Query('date') date: string,
+  ) {
+    return this.scheduleService.findAvailability(barberId, date);
+  }
+
   @Get(':id')
   findMySchedules(@Param('id') id: string) {
     return this.scheduleService.findByUserId(id);

@@ -12,6 +12,45 @@ import { Barber } from '../barber/barber.model';
 import type { ScheduleResponseDto } from './dto/schedule-response.dto';
 import { Specialty } from '../specialty/specialty.model';
 
+const DAY_START_MINUTES = 8 * 60;
+const DAY_END_MINUTES = 18 * 60;
+
+const pad = (value: number) => String(value).padStart(2, '0');
+
+const formatSlotLabel = (minutes: number) => {
+  const hour = Math.floor(minutes / 60);
+  const minute = minutes % 60;
+  return `${pad(hour)}:${pad(minute)}`;
+};
+
+const buildSlotLabels = () => {
+  const slots: string[] = [];
+
+  for (
+    let minutes = DAY_START_MINUTES;
+    minutes <= DAY_END_MINUTES;
+    minutes += 30
+  ) {
+    slots.push(formatSlotLabel(minutes));
+  }
+
+  return slots;
+};
+
+const getUtcDayRange = (date: string) => {
+  const startDate = new Date(`${date}T00:00:00.000Z`);
+  const endDate = new Date(`${date}T23:59:59.999Z`);
+
+  if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+    throw new ConflictException('Data inválida');
+  }
+
+  return { startDate, endDate };
+};
+
+const getUtcSlotLabel = (date: Date) =>
+  formatSlotLabel(date.getUTCHours() * 60 + date.getUTCMinutes());
+
 @Injectable()
 export class ScheduleService {
   constructor(
@@ -66,12 +105,7 @@ export class ScheduleService {
   async findAll(date?: string): Promise<ScheduleResponseDto[]> {
     const where: Record<string, unknown> = {};
     if (date) {
-      const startDate = new Date(`${date}T00:00:00.000Z`);
-      const endDate = new Date(`${date}T23:59:59.999Z`);
-
-      if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
-        throw new ConflictException('Data inválida');
-      }
+      const { startDate, endDate } = getUtcDayRange(date);
 
       where.date = {
         [Op.gte]: startDate,
@@ -110,6 +144,41 @@ export class ScheduleService {
       },
       selectedSpecialty: (s.specialty as Specialty).name,
     }));
+  }
+
+  async findAvailability(barberId: string, date: string) {
+    if (!barberId) {
+      throw new ConflictException('Barbeiro inválido');
+    }
+
+    const barber = await Barber.findByPk(barberId);
+    if (!barber) {
+      throw new NotFoundException('Barbeiro não encontrado');
+    }
+
+    const { startDate, endDate } = getUtcDayRange(date);
+
+    const schedules = await this.scheduleModel.findAll({
+      where: {
+        barberId,
+        date: {
+          [Op.gte]: startDate,
+          [Op.lte]: endDate,
+        },
+      },
+    });
+
+    const bookedSlots = new Set(
+      schedules.map((schedule) => getUtcSlotLabel(schedule.date)),
+    );
+
+    return {
+      barberId,
+      date,
+      availableSlots: buildSlotLabels().filter(
+        (slot) => !bookedSlots.has(slot),
+      ),
+    };
   }
 
   async findOne(id: string) {
