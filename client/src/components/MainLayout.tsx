@@ -6,12 +6,12 @@ import { clearAuthToken } from "../lib/auth";
 const navBase =
   "block rounded-md px-3 py-2 text-sm font-medium transition-colors";
 
-const menuOptions = [
-  { label: "Boas-vindas", to: "/" },
-  { label: "Agendamento", to: "/agendamento" },
-];
+const menuOptions = [{ label: "Meus Agendamentos", to: "/" }];
 
-const adminOptions = [{ label: "Gerenciar barbeiros", to: "/barbeiros" }];
+const adminOptions = [
+  { label: "Agendamentos", to: "/agendamento" },
+  { label: "Gerenciar barbeiros", to: "/barbeiros" },
+];
 
 export const MainLayout = () => {
   const navigate = useNavigate();

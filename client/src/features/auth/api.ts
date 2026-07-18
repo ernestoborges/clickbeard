@@ -35,7 +35,7 @@ export const fetchUser = async () => {
     throw new Error("Não autenticado");
   }
 
-  const res = await fetch("/users/me?include=name,email,roles", {
+  const res = await fetch("/users/me?include=id,name,email,roles", {
     headers: {
       Authorization: `Bearer ${token}`,
     },
