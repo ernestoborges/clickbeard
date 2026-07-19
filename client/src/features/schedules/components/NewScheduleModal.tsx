@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { Barber, Specialty } from "../../barbers/types";
 import { useAvailableSlotsQuery } from "../hooks";
+import Button from "../../../components/Button";
 
 type CreateSchedulePayload = {
   userId: string;
@@ -115,8 +116,8 @@ export const NewScheduleModal = ({
     ) && !isPending;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/45 p-0 md:p-4">
-      <div className="flex h-full w-full flex-col overflow-hidden rounded-none bg-white shadow-2xl md:max-h-[90vh] md:max-w-4xl md:rounded-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-0 md:p-4">
+      <div className="flex h-full w-full flex-col overflow-hidden border border-slate-200 bg-white shadow-2xl md:max-h-[90vh] md:max-w-4xl">
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
           <div>
             <h2 className="text-2xl font-semibold text-slate-900">
@@ -130,7 +131,7 @@ export const NewScheduleModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="cursor-pointer border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
           >
             Fechar
           </button>
@@ -138,7 +139,7 @@ export const NewScheduleModal = ({
 
         <div className="lg:grid flex-1 gap-4 overflow-y-auto p-6 lg:grid-cols-[1fr_1fr] lg:overflow-hidden">
           <div className="flex min-h-0 flex-col gap-4 lg:overflow-y-auto lg:pr-1">
-            <section className="rounded-xl border border-slate-200 p-4">
+            <section className="border border-slate-200 p-4">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
                 1. Especialização
               </h3>
@@ -148,7 +149,7 @@ export const NewScheduleModal = ({
                   onChange={(event) =>
                     handleSelectSpecialty(event.target.value)
                   }
-                  className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
                 >
                   <option value="">Selecione uma especialização</option>
                   {availableSpecialties.map((specialty) => (
@@ -160,7 +161,7 @@ export const NewScheduleModal = ({
               </div>
             </section>
 
-            <section className="rounded-xl border border-slate-200 p-4">
+            <section className="border border-slate-200 p-4">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
                 2. Barbeiro
               </h3>
@@ -170,7 +171,7 @@ export const NewScheduleModal = ({
                     value={selectedBarberId}
                     onChange={(event) => handleSelectBarber(event.target.value)}
                     disabled={filteredBarbers.length === 0}
-                    className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:cursor-not-allowed disabled:bg-slate-100"
+                    className="w-full border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:cursor-not-allowed disabled:bg-slate-100"
                   >
                     <option value="">
                       {filteredBarbers.length > 0
@@ -191,7 +192,7 @@ export const NewScheduleModal = ({
               )}
             </section>
 
-            <section className="rounded-xl border border-slate-200 p-4">
+            <section className="border border-slate-200 p-4">
               <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
                 3. Data
               </h3>
@@ -202,13 +203,13 @@ export const NewScheduleModal = ({
                   min={toDateInputValue(new Date())}
                   onChange={(event) => handleSelectDate(event.target.value)}
                   disabled={!selectedBarberId}
-                  className="w-full cursor-pointer appearance-auto rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:cursor-not-allowed disabled:bg-slate-100"
+                  className="w-full cursor-pointer appearance-auto border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:cursor-not-allowed disabled:bg-slate-100"
                 />
               </div>
             </section>
           </div>
 
-          <section className="flex min-h-0 mt-4 lg:mt-0 flex-col rounded-xl border border-slate-200 p-4">
+          <section className="mt-4 flex min-h-0 flex-col border border-slate-200 p-4 lg:mt-0">
             <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
               4. Horário disponível
             </h3>
@@ -238,7 +239,7 @@ export const NewScheduleModal = ({
                     key={slot}
                     type="button"
                     onClick={() => setSelectedSlot(slot)}
-                    className={`rounded-lg border px-3 py-3 text-sm font-medium transition-colors ${
+                    className={`cursor-pointer border px-3 py-3 text-sm font-medium transition-colors ${
                       selectedSlot === slot
                         ? "border-sky-600 bg-sky-50 text-sky-800"
                         : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
@@ -267,18 +268,18 @@ export const NewScheduleModal = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                className="cursor-pointer border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
               >
                 Cancelar
               </button>
-              <button
+              <Button
                 type="button"
                 onClick={handleSubmit}
+                isLoading={isPending}
                 disabled={!canSubmit}
-                className="rounded-md bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isPending ? "Agendando..." : "Agendar"}
-              </button>
+                text="Agendar"
+                className="w-auto px-4 py-2 text-sm disabled:cursor-not-allowed"
+              />
             </div>
           </div>
         </div>

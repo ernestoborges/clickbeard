@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLogin, useRegister, userQueryKey } from "../hooks";
 import { setAuthToken } from "../../../lib/auth";
 import type { AuthFormData } from "../types";
+import Button from "../../../components/Button";
 
 export const LoginForm = () => {
   const navigate = useNavigate();
@@ -41,13 +42,25 @@ export const LoginForm = () => {
   const hasError = loginMutation.isError || registerMutation.isError;
 
   return (
-    <main className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-      <section className="w-full max-w-md bg-white rounded-xl shadow-md p-6">
-        <div className="mb-6 grid grid-cols-2 rounded-md bg-slate-100 p-1">
+    <main
+      className="min-h-screen bg-slate-100 flex items-center justify-center p-4 cormorant-font"
+      style={{
+        backgroundImage: "url('/background.jpg')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+    >
+      <section className="w-full max-w-md bg-white shadow-md p-6">
+        <div className="flex gap-4 items-center justify-center mb-6">
+          <hr className="flex-1 border-black" />
+          <p className="imperial-font text-5xl text-black">ClickBeard</p>
+          <hr className="flex-1 border-black" />
+        </div>
+        <div className="mb-6 grid grid-cols-2 bg-slate-100 text-lg font-semibold p-1">
           <button
             type="button"
             onClick={() => setMode("login")}
-            className={`rounded px-3 py-2 text-sm font-medium transition ${
+            className={`px-3 py-1 text-md transition cursor-pointer ${
               mode === "login"
                 ? "bg-white text-slate-900 shadow-sm"
                 : "text-slate-600"
@@ -58,7 +71,7 @@ export const LoginForm = () => {
           <button
             type="button"
             onClick={() => setMode("register")}
-            className={`rounded px-3 py-2 text-sm font-medium transition ${
+            className={`px-3 py-1 text-md transition cursor-pointer ${
               mode === "register"
                 ? "bg-white text-slate-900 shadow-sm"
                 : "text-slate-600"
@@ -68,83 +81,81 @@ export const LoginForm = () => {
           </button>
         </div>
 
-        <h1 className="text-2xl font-semibold text-slate-900 mb-2">
+        <h1 className="text-2xl font-semibold text-slate-900 mb-2 italic">
           {mode === "login" ? "Login" : "Criar conta"}
         </h1>
-        <p className="text-sm text-slate-600 mb-6">
-          {mode === "login"
-            ? "Entre para acessar sua home."
-            : "Crie sua conta para continuar."}
-        </p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {mode === "register" ? (
             <div>
-              <label
-                className="block text-sm font-medium text-slate-700 mb-1"
-                htmlFor="name"
-              >
-                Nome
-              </label>
+              <div className="flex items-center justify-between w-full gap-4">
+                <label
+                  className="block text-sm font-medium text-slate-700 mb-1"
+                  htmlFor="name"
+                >
+                  Nome
+                </label>
+                <hr className="border-slate-300 w-full" />
+              </div>
               <input
                 id="name"
                 {...register("name")}
                 placeholder="Seu nome"
                 required
-                className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+                className="w-full border border-t-0 border-slate-300 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
               />
             </div>
           ) : null}
 
-          <div>
-            <label
-              className="block text-sm font-medium text-slate-700 mb-1"
-              htmlFor="email"
-            >
-              E-mail
-            </label>
+          <div className="flex flex-col items-start">
+            <div className="flex items-center justify-between w-full gap-4">
+              <label
+                className="block text-sm font-medium text-slate-700 mb-1 whitespace-nowrap"
+                htmlFor="email"
+              >
+                E-mail
+              </label>
+              <hr className="border-slate-300 w-full" />
+            </div>
             <input
               id="email"
               {...register("email")}
               type="email"
-              placeholder="voce@exemplo.com"
+              placeholder="email@exemplo.com"
               required
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+              className="w-full border border-t-0 border-slate-300 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
             />
           </div>
 
-          <div>
-            <label
-              className="block text-sm font-medium text-slate-700 mb-1"
-              htmlFor="password"
-            >
-              Senha
-            </label>
+          <div className="flex flex-col items-start">
+            <div className="flex items-center justify-between w-full gap-4">
+              <label
+                className="block text-sm font-medium text-slate-700 mb-1"
+                htmlFor="password"
+              >
+                Senha
+              </label>
+              <hr className="border-slate-300 flex-1" />
+            </div>
             <input
               id="password"
               {...register("password")}
               type="password"
               placeholder="********"
               required
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+              className="w-full border border-t-0 border-slate-300 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
             />
           </div>
-
-          <button
+          <Button
             type="submit"
-            disabled={isPending}
-            className="w-full rounded-md bg-sky-600 text-white py-2.5 font-medium hover:bg-sky-700 disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {isPending
-              ? "Processando..."
-              : mode === "login"
-                ? "Entrar"
-                : "Criar conta"}
-          </button>
+            text={mode === "login" ? "Entrar" : "Criar conta"}
+            isLoading={isPending}
+            className="text-2xl tracking-widest py-2.5"
+          />
         </form>
 
         {hasError ? (
-          <p className="mt-4 rounded-md bg-rose-100 text-rose-700 px-3 py-2 text-sm">
+          <p className="mt-4 bg-rose-100 text-rose-700 px-3 py-2 text-md">
             {loginMutation.error?.message ||
               registerMutation.error?.message ||
               "Erro na autenticacao"}

@@ -2,9 +2,12 @@ import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useUser } from "../features/auth/hooks";
 import { clearAuthToken } from "../lib/auth";
+import Logo from "./Logo";
+import Button from "./Button";
+import type { User } from "../features/auth/types";
 
 const navBase =
-  "block rounded-md px-3 py-2 text-sm font-medium transition-colors";
+  "block px-3 py-2 text-sm font-medium transition-colors border-l-4";
 
 const menuOptions = [{ label: "Meus Agendamentos", to: "/" }];
 
@@ -31,9 +34,8 @@ export const MainLayout = () => {
     <div className="min-h-screen bg-slate-500 text-left">
       <div className="flex h-screen overflow-hidden">
         <aside className="hidden w-64 border-r border-slate-200 bg-white p-4 md:flex md:flex-col">
-          <p className="mb-6 text-lg font-semibold text-slate-900">
-            ClickBeard
-          </p>
+          <Logo className="mb-2" />
+          <hr className="w-full border-dashed border-black mb-4" />
 
           <nav className="space-y-2">
             {menuOptions.map((option) => (
@@ -45,8 +47,8 @@ export const MainLayout = () => {
                 className={({ isActive }) =>
                   `${navBase} ${
                     isActive
-                      ? "bg-sky-100 text-sky-800"
-                      : "text-slate-700 hover:bg-slate-100"
+                      ? "bg-slate-200 text-black border-slate-700"
+                      : "text-slate-700 hover:bg-slate-100 border-transparent"
                   }`
                 }
               >
@@ -62,8 +64,8 @@ export const MainLayout = () => {
                     className={({ isActive }) =>
                       `${navBase} ${
                         isActive
-                          ? "bg-sky-100 text-sky-800"
-                          : "text-slate-700 hover:bg-slate-100"
+                          ? "bg-slate-200 text-black border-slate-700"
+                          : "text-slate-700 hover:bg-slate-100 border-transparent"
                       }`
                     }
                   >
@@ -73,25 +75,13 @@ export const MainLayout = () => {
               : null}
           </nav>
 
-          <div className="mt-auto rounded-md bg-slate-50 p-3">
-            <p className="text-sm font-medium text-slate-900">{user?.name}</p>
-            <p className="text-xs text-slate-500">{user?.email}</p>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="mt-3 w-full rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800"
-            >
-              Sair
-            </button>
-          </div>
+          <UserMenu user={user} onLogout={handleLogout} />
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 border-b border-slate-200 bg-white px-4 py-3 md:hidden">
+          <header className="sticky top-0 z-20 border-b border-slate-200 bg-white p-4 md:hidden">
             <div className="flex items-center justify-between">
-              <p className="text-base font-semibold text-slate-900">
-                ClickBeard
-              </p>
+              <Logo />
               <button
                 type="button"
                 onClick={() => setIsMenuOpen((prev) => !prev)}
@@ -110,10 +100,8 @@ export const MainLayout = () => {
                 className="absolute inset-0 bg-black/35"
                 onClick={closeMenu}
               />
-              <aside className="relative h-full w-72 bg-white p-4 shadow-xl">
-                <p className="mb-6 text-lg font-semibold text-slate-900">
-                  ClickBeard
-                </p>
+              <aside className="relative flex flex-col h-full w-72 bg-white p-4 shadow-xl">
+                <Logo className="mb-6 pl-[1px]" />
                 <nav className="space-y-2">
                   {menuOptions.map((option) => (
                     <NavLink
@@ -124,8 +112,8 @@ export const MainLayout = () => {
                       className={({ isActive }) =>
                         `${navBase} ${
                           isActive
-                            ? "bg-sky-100 text-sky-800"
-                            : "text-slate-700 hover:bg-slate-100"
+                            ? "bg-slate-200 text-black border-slate-700"
+                            : "text-slate-700 hover:bg-slate-100 border-transparent"
                         }`
                       }
                     >
@@ -141,8 +129,8 @@ export const MainLayout = () => {
                           className={({ isActive }) =>
                             `${navBase} ${
                               isActive
-                                ? "bg-sky-100 text-sky-800"
-                                : "text-slate-700 hover:bg-slate-100"
+                                ? "bg-slate-200 text-black border-slate-700"
+                                : "text-slate-700 hover:bg-slate-100 border-transparent"
                             }`
                           }
                         >
@@ -152,24 +140,19 @@ export const MainLayout = () => {
                     : null}
                 </nav>
 
-                <div className="mt-6 rounded-md bg-slate-50 p-3">
-                  <p className="text-sm font-medium text-slate-900">
-                    {user?.name}
-                  </p>
-                  <p className="text-xs text-slate-500">{user?.email}</p>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="mt-3 w-full rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white"
-                  >
-                    Sair
-                  </button>
-                </div>
+                <UserMenu user={user} onLogout={handleLogout} />
               </aside>
             </div>
           ) : null}
 
-          <main className="h-full min-w-0 p-4 md:p-8">
+          <main
+            className="flex-1 overflow-auto bg-slate-100 p-4 md:p-8"
+            style={{
+              backgroundImage: "url('/background.jpg')",
+              backgroundSize: "cover",
+              backgroundPosition: "top",
+            }}
+          >
             <Outlet />
           </main>
         </div>
@@ -177,3 +160,31 @@ export const MainLayout = () => {
     </div>
   );
 };
+
+function UserMenu({
+  user,
+  onLogout,
+}: {
+  user?: NoInfer<User> | null;
+  onLogout: () => void;
+}) {
+  return (
+    <div className="mt-auto border-t border-b border-dashed border-black bg-slate-50 p-3">
+      <p
+        className="text-sm font-medium text-slate-900 truncate"
+        title={user?.name}
+      >
+        {user?.name}
+      </p>
+      <p className="text-xs text-slate-500 truncate" title={user?.email}>
+        {user?.email}
+      </p>
+      <Button
+        type="button"
+        text="Sair"
+        onClick={onLogout}
+        className="p-2 mt-2"
+      />
+    </div>
+  );
+}

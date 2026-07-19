@@ -29,8 +29,8 @@ export const CancelScheduleModal = ({
 }: CancelScheduleModalProps) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-      <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl">
-        <div className="border-b border-slate-200 px-6 py-4">
+      <div className="w-full max-w-lg bg-white shadow-2xl">
+        <div className="border-b border-dashed border-slate-200 px-6 py-4">
           <h2 className="text-xl font-semibold text-slate-900">
             Confirmar cancelamento
           </h2>
@@ -60,12 +60,12 @@ export const CancelScheduleModal = ({
           ) : null}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-slate-200 px-6 py-4">
+        <div className="flex justify-end gap-2 border-t border-dashed border-slate-200 px-6 py-4">
           <button
             type="button"
             onClick={onClose}
             disabled={isPending}
-            className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
+            className="cursor-pointer border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-60"
           >
             Voltar
           </button>
@@ -73,7 +73,7 @@ export const CancelScheduleModal = ({
             type="button"
             onClick={onConfirm}
             disabled={isPending}
-            className="rounded-md bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="cursor-pointer bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isPending ? "Cancelando..." : "Confirmar cancelamento"}
           </button>

@@ -16,6 +16,8 @@ import { EditBarberModal } from "../features/barbers/components/modals/EditBarbe
 import { CreateSpecialtyModal } from "../features/barbers/components/modals/CreateSpecialtyModal";
 import { EditSpecialtyModal } from "../features/barbers/components/modals/EditSpecialtyModal";
 import type { Barber, Specialty } from "../features/barbers/types";
+import Container from "../components/Container";
+import Button from "../components/Button";
 
 const toInputDate = (value: string) => {
   const date = new Date(value);
@@ -174,72 +176,72 @@ export const BarbersPage = () => {
   };
 
   return (
-    <section>
-      <div className="mb-4 flex gap-2 border-b border-slate-200">
-        <button
-          type="button"
-          onClick={() => setActiveTab("barbers")}
-          className={`rounded-t-md px-4 py-2 text-sm font-medium ${
-            activeTab === "barbers"
-              ? "bg-white text-slate-900 border-x border-t border-slate-200"
-              : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
-          Barbeiros
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("specialties")}
-          className={`rounded-t-md px-4 py-2 text-sm font-medium ${
-            activeTab === "specialties"
-              ? "bg-white text-slate-900 border-x border-t border-slate-200"
-              : "text-slate-600 hover:text-slate-900"
-          }`}
-        >
-          Especialidades
-        </button>
-      </div>
-
-      {activeTab === "barbers" ? (
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold text-slate-900">
-              Gerenciar barbeiros
-            </h1>
-            <p className="text-sm text-slate-600">
-              Lista de barbeiros cadastrados no sistema.
-            </p>
-          </div>
+    <section className="flex h-full min-h-0 flex-col gap-4 overflow-hidden">
+      <Container>
+        <div className="mb-4 grid grid-cols-2 bg-slate-100 p-1 text-sm font-semibold">
+          <button
+            type="button"
+            onClick={() => setActiveTab("barbers")}
+            className={`px-3 py-2 transition cursor-pointer ${
+              activeTab === "barbers"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-600"
+            }`}
+          >
+            Barbeiros
+          </button>
 
           <button
             type="button"
-            onClick={() => setIsModalOpen(true)}
-            className="rounded-md bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700"
+            onClick={() => setActiveTab("specialties")}
+            className={`px-3 py-2 transition cursor-pointer ${
+              activeTab === "specialties"
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-600"
+            }`}
           >
-            Novo barbeiro
+            Especialidades
           </button>
         </div>
-      ) : (
-        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold text-slate-900">
-              Especialidades
-            </h1>
-            <p className="text-sm text-slate-600">
-              Lista de especialidades disponíveis para os barbeiros.
-            </p>
-          </div>
 
-          <button
-            type="button"
-            onClick={() => setIsSpecialtyModalOpen(true)}
-            className="rounded-md bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700"
-          >
-            Nova especialidade
-          </button>
-        </div>
-      )}
+        {activeTab === "barbers" ? (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex-1">
+              <h1 className="text-2xl font-semibold text-slate-900">
+                Gerenciar barbeiros
+              </h1>
+              <p className="text-sm text-slate-600">
+                Lista de barbeiros cadastrados no sistema.
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              text="+ Novo barbeiro"
+              className="w-auto flex-0 px-6 py-2 whitespace-nowrap"
+            />
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex-1">
+              <h1 className="text-2xl font-semibold text-slate-900">
+                Especialidades
+              </h1>
+              <p className="text-sm text-slate-600">
+                Lista de especialidades disponiveis para os barbeiros.
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              onClick={() => setIsSpecialtyModalOpen(true)}
+              text="+ Nova especialidade"
+              className="w-auto flex-0 px-6 py-2 whitespace-nowrap"
+            />
+          </div>
+        )}
+      </Container>
 
       {activeTab === "barbers" ? (
         <BarbersTable

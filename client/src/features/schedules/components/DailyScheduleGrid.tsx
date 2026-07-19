@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Schedule } from "../types";
+import ArrowButton from "../../../components/ArrowButton";
 
 type DailyScheduleGridProps = {
   schedules: Schedule[];
@@ -11,7 +12,7 @@ type BarberColumn = {
 };
 
 const DAY_START_MINUTES = 8 * 60;
-const DAY_END_MINUTES = 20 * 60;
+const DAY_END_MINUTES = 18 * 60;
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -46,7 +47,7 @@ const scheduleKey = (barberId: string, slot: string) => `${barberId}-${slot}`;
 
 const ScheduleCard = ({ schedule }: { schedule: Schedule }) => {
   return (
-    <div className="rounded-md border border-sky-200 bg-sky-50 px-2 py-1.5 text-xs text-slate-800">
+    <div className="border border-dashed border-black bg-sky-100 px-2 py-1.5 text-xs text-slate-800">
       <p className="font-semibold text-slate-900">{schedule.user.name}</p>
       <p className="truncate text-slate-700">{schedule.user.email}</p>
       <p className="mt-1 text-slate-700">{schedule.selectedSpecialty}</p>
@@ -107,7 +108,7 @@ export const DailyScheduleGrid = ({ schedules }: DailyScheduleGridProps) => {
 
   return (
     <div className="h-full min-h-0">
-      <div className="hidden h-full min-h-0 rounded-lg border border-slate-200 bg-white md:block overflow-hidden">
+      <div className="hidden h-full min-h-0 border border-slate-200 bg-white md:block overflow-hidden">
         <div className="h-full overflow-auto">
           <table className="w-full min-w-max border-collapse text-left">
             <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
@@ -162,33 +163,27 @@ export const DailyScheduleGrid = ({ schedules }: DailyScheduleGridProps) => {
 
       <div className="flex h-full min-h-0 flex-col space-y-3 md:hidden">
         <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2">
-          <button
-            type="button"
+          <ArrowButton
+            direction="left"
             onClick={() =>
               setMobileBarberIndex((current) =>
                 current === 0 ? Math.max(barbers.length - 1, 0) : current - 1,
               )
             }
-            className="rounded-md border border-slate-300 px-2 py-1 text-sm text-slate-700"
-          >
-            ◀
-          </button>
+          />
 
           <p className="text-sm font-semibold text-slate-900">
             {activeMobileBarber?.name}
           </p>
 
-          <button
-            type="button"
+          <ArrowButton
+            direction="right"
             onClick={() =>
               setMobileBarberIndex((current) =>
                 current >= barbers.length - 1 ? 0 : current + 1,
               )
             }
-            className="rounded-md border border-slate-300 px-2 py-1 text-sm text-slate-700"
-          >
-            ▶
-          </button>
+          />
         </div>
 
         <div className="min-h-0 flex-1 rounded-lg border border-slate-200 bg-white">
