@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Imperial+Script&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Imperial+Script&display=swap");
 @import "tailwindcss";
 
 :root {
@@ -16,6 +18,7 @@
   --sans: system-ui, "Segoe UI", Roboto, sans-serif;
   --heading: system-ui, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
+  --cormorant: "Cormorant Garamond", serif;
 
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
@@ -83,6 +86,14 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   border-radius: 4px;
 }
 
+.imperial-font {
+  font-family: "Imperial Script", cursive;
+}
+
+.cormorant-font {
+  font-family: "Cormorant Garamond", serif;
+}
+
 /* h1,
 h2 {
   font-family: var(--heading);
@@ -106,9 +117,9 @@ h2 {
     font-size: 20px;
   }
 } */
-p {
+/* p {
   margin: 0;
-}
+} */
 
 /* code {
   font-size: 15px;
