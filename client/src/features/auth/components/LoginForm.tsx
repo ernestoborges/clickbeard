@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLogin, useRegister, userQueryKey } from "../hooks";
 import { setAuthToken } from "../../../lib/auth";
 import type { AuthFormData } from "../types";
+import Button from "../../../components/Button";
 
 export const LoginForm = () => {
   const navigate = useNavigate();
@@ -145,18 +146,12 @@ export const LoginForm = () => {
               className="w-full border border-t-0 border-slate-300 px-3 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
             />
           </div>
-
-          <button
+          <Button
             type="submit"
-            disabled={isPending}
-            className="w-full border border-black bg-black text-white text-2xl tracking-widest cursor-pointer py-2.5 hover:bg-white hover:text-black disabled:opacity-60 disabled:cursor-not-allowed transition"
-          >
-            {isPending
-              ? "Processando..."
-              : mode === "login"
-                ? "Entrar"
-                : "Criar conta"}
-          </button>
+            text={mode === "login" ? "Entrar" : "Criar conta"}
+            isLoading={isPending}
+            className="text-2xl tracking-widest py-2.5"
+          />
         </form>
 
         {hasError ? (

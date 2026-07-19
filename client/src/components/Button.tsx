@@ -11,7 +11,7 @@ export default function Button({
   text: string;
   type?: "button" | "submit" | "reset";
   isLoading?: boolean;
-  onClick: () => void;
+  onClick?: () => void;
 }) {
   return (
     <button
@@ -20,7 +20,10 @@ export default function Button({
       onClick={onClick}
       className={`w-full flex items-center justify-center border border-black bg-black text-white tracking-widest cursor-pointer hover:bg-white hover:text-black disabled:opacity-60 disabled:cursor-not-allowed transition ${className}`}
     >
-      {isLoading ? <CgSpinner className="animate-spin" /> : text}
+      <span className={`${isLoading ? "opacity-0" : "opacity-100"} `}>
+        {text}
+      </span>
+      {isLoading && <CgSpinner className="absolute animate-spin" />}
     </button>
   );
 }
