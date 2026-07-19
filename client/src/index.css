@@ -82,7 +82,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: var(--accent);
+  background-color: gray;
   border-radius: 4px;
 }
 

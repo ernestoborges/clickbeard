@@ -2,6 +2,7 @@ import { useState } from "react";
 import { DailyScheduleControls } from "../features/schedules/components/DailyScheduleControls";
 import { DailyScheduleGrid } from "../features/schedules/components/DailyScheduleGrid";
 import { useSchedulesQuery } from "../features/schedules/hooks";
+import Container from "../components/Container";
 
 const toDateInputValue = (date: Date) => {
   const year = date.getFullYear();
@@ -42,16 +43,18 @@ export default function SchedulePage() {
 
   return (
     <section className="flex h-full min-h-0 flex-col gap-4 overflow-hidden">
-      <div className="shrink-0">
-        <DailyScheduleControls
-          date={selectedDate}
-          onDateChange={setSelectedDate}
-          onPreviousDay={() =>
-            setSelectedDate((current) => addDays(current, -1))
-          }
-          onNextDay={() => setSelectedDate((current) => addDays(current, 1))}
-        />
-      </div>
+      <Container>
+        <div className="shrink-0">
+          <DailyScheduleControls
+            date={selectedDate}
+            onDateChange={setSelectedDate}
+            onPreviousDay={() =>
+              setSelectedDate((current) => addDays(current, -1))
+            }
+            onNextDay={() => setSelectedDate((current) => addDays(current, 1))}
+          />
+        </div>
+      </Container>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {isLoading ? (
