@@ -11,6 +11,8 @@ import type { Schedule } from "../features/schedules/types";
 import { MySchedulesList } from "../features/schedules/components/MySchedulesList";
 import { NewScheduleModal } from "../features/schedules/components/NewScheduleModal";
 import { CancelScheduleModal } from "../features/schedules/components/CancelScheduleModal";
+import Container from "../components/Container";
+import Button from "../components/Button";
 
 const buildSpecialties = (barbers?: Barber[]) => {
   const specialtiesById = new Map<string, Specialty>();
@@ -81,9 +83,9 @@ export default function MySchedulesPage() {
 
   return (
     <section className="flex h-full min-h-0 flex-col gap-4 overflow-hidden">
-      <div className="shrink-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <Container>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
+          <div className="flex-1">
             <h1 className="text-2xl font-semibold text-slate-900">
               Meus agendamentos
             </h1>
@@ -91,52 +93,52 @@ export default function MySchedulesPage() {
               Veja seus horários marcados e crie um novo agendamento.
             </p>
           </div>
-
-          <button
+          <Button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="rounded-md bg-sky-600 px-4 py-2 text-sm font-medium text-white hover:bg-sky-700"
-          >
-            Novo agendamento
-          </button>
+            text="+ Novo agendamento"
+            className="py-2 px-6 flex-0 whitespace-nowrap"
+          />
         </div>
-      </div>
+      </Container>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 p-4">
-        {isLoadingUser || isLoadingBarbers ? (
-          <div className="flex h-full min-h-0 items-center justify-center rounded-xl border border-slate-200 bg-white">
-            <p className="text-slate-700">Carregando seus agendamentos...</p>
-          </div>
-        ) : null}
+      <Container>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          {isLoadingUser || isLoadingBarbers ? (
+            <div className="flex h-full min-h-0 items-center justify-center rounded-xl border border-slate-200 bg-white">
+              <p className="text-slate-700">Carregando seus agendamentos...</p>
+            </div>
+          ) : null}
 
-        {!isLoadingUser && isBarbersError ? (
-          <p className="rounded-md bg-rose-100 px-3 py-2 text-sm text-rose-700">
-            {barbersError instanceof Error
-              ? barbersError.message
-              : "Erro ao carregar barbeiros"}
-          </p>
-        ) : null}
+          {!isLoadingUser && isBarbersError ? (
+            <p className="rounded-md bg-rose-100 px-3 py-2 text-sm text-rose-700">
+              {barbersError instanceof Error
+                ? barbersError.message
+                : "Erro ao carregar barbeiros"}
+            </p>
+          ) : null}
 
-        {!isLoadingUser && isSchedulesError ? (
-          <p className="rounded-md bg-rose-100 px-3 py-2 text-sm text-rose-700">
-            {schedulesError instanceof Error
-              ? schedulesError.message
-              : "Erro ao carregar seus agendamentos"}
-          </p>
-        ) : null}
+          {!isLoadingUser && isSchedulesError ? (
+            <p className="rounded-md bg-rose-100 px-3 py-2 text-sm text-rose-700">
+              {schedulesError instanceof Error
+                ? schedulesError.message
+                : "Erro ao carregar seus agendamentos"}
+            </p>
+          ) : null}
 
-        {!isLoadingUser && !isLoadingBarbers ? (
-          <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-            <MySchedulesList
-              schedules={schedules}
-              isLoading={isLoadingSchedules}
-              isError={isSchedulesError}
-              error={schedulesError}
-              onCancel={handleOpenCancelModal}
-            />
-          </div>
-        ) : null}
-      </div>
+          {!isLoadingUser && !isLoadingBarbers ? (
+            <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+              <MySchedulesList
+                schedules={schedules}
+                isLoading={isLoadingSchedules}
+                isError={isSchedulesError}
+                error={schedulesError}
+                onCancel={handleOpenCancelModal}
+              />
+            </div>
+          ) : null}
+        </div>
+      </Container>
 
       {isModalOpen ? (
         <NewScheduleModal

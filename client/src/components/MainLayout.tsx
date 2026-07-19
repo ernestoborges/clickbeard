@@ -145,7 +145,14 @@ export const MainLayout = () => {
             </div>
           ) : null}
 
-          <main className="h-full min-w-0 p-4 md:p-8">
+          <main
+            className="flex-1 overflow-auto bg-slate-100 p-4 md:p-8"
+            style={{
+              backgroundImage: "url('/background.jpg')",
+              backgroundSize: "cover",
+              backgroundPosition: "top",
+            }}
+          >
             <Outlet />
           </main>
         </div>
