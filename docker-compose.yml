@@ -1,0 +1,52 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ${DB_CONTAINER_NAME:-clickbeard-db}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-clickbeard}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${DB_EXTERNAL_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-clickbeard}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: ${SERVER_CONTAINER_NAME:-clickbeard-server}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: ${SERVER_PORT:-3000}
+      DB_HOST: ${DB_HOST:-db}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASS: ${DB_PASS:-postgres}
+      DB_NAME: ${DB_NAME:-clickbeard}
+      JWT_SECRET: ${JWT_SECRET:-changeme-local-secret}
+    ports:
+      - "${SERVER_EXTERNAL_PORT:-3000}:${SERVER_PORT:-3000}"
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: ${CLIENT_CONTAINER_NAME:-clickbeard-client}
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on:
+      - server
+    ports:
+      - "${CLIENT_EXTERNAL_PORT:-8080}:80"
+
+volumes:
+  postgres_data:
