@@ -1,5 +1,4 @@
-import { Type } from 'class-transformer';
-import { IsDate, IsNotEmpty } from 'class-validator';
+import { IsISO8601, IsNotEmpty } from 'class-validator';
 
 export class CreateScheduleDto {
   @IsNotEmpty()
@@ -12,7 +11,6 @@ export class CreateScheduleDto {
   declare specialtyId: string;
 
   @IsNotEmpty()
-  @Type(() => Date)
-  @IsDate()
-  declare date: Date;
+  @IsISO8601()
+  declare date: string;
 }

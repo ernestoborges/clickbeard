@@ -37,9 +37,19 @@ const buildSlotLabels = () => {
   return slots;
 };
 
-const getUtcDayRange = (date: string) => {
-  const startDate = new Date(`${date}T00:00:00.000Z`);
-  const endDate = new Date(`${date}T23:59:59.999Z`);
+const getLocalDayRange = (date: string) => {
+  const [year, month, day] = date.split('-').map(Number);
+
+  if (
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(day)
+  ) {
+    throw new ConflictException('Data inválida');
+  }
+
+  const startDate = new Date(year, month - 1, day, 0, 0, 0, 0);
+  const endDate = new Date(year, month - 1, day, 23, 59, 59, 999);
 
   if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
     throw new ConflictException('Data inválida');
@@ -48,8 +58,41 @@ const getUtcDayRange = (date: string) => {
   return { startDate, endDate };
 };
 
-const getUtcSlotLabel = (date: Date) =>
-  formatSlotLabel(date.getUTCHours() * 60 + date.getUTCMinutes());
+const normalizeScheduleDate = (value: string) => {
+  const match = value.match(
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/,
+  );
+
+  if (!match) {
+    throw new ConflictException('Data inválida');
+  }
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  const second = Number(match[6] ?? '0');
+
+  const parsed = new Date(year, month - 1, day, hour, minute, second, 0);
+
+  if (
+    parsed.getFullYear() !== year ||
+    parsed.getMonth() !== month - 1 ||
+    parsed.getDate() !== day ||
+    parsed.getHours() !== hour ||
+    parsed.getMinutes() !== minute ||
+    parsed.getSeconds() !== second
+  ) {
+    throw new ConflictException('Data inválida');
+  }
+
+  // Trata o horário enviado como "hora local fixa" (sem conversão de timezone).
+  return parsed;
+};
+
+const getLocalSlotLabel = (date: Date) =>
+  formatSlotLabel(date.getHours() * 60 + date.getMinutes());
 
 @Injectable()
 export class ScheduleService {
@@ -60,10 +103,7 @@ export class ScheduleService {
 
   async create(data: CreateScheduleDto) {
     try {
-      if (isNaN(new Date(data.date).getTime())) {
-        throw new ConflictException('Data inválida');
-      }
-      data.date = new Date(data.date);
+      const normalizedDate = normalizeScheduleDate(data.date);
 
       const user = await User.findByPk(data.userId);
       if (!user) {
@@ -79,8 +119,8 @@ export class ScheduleService {
         where: {
           barberId: data.barberId,
           date: {
-            [Op.gt]: new Date(data.date.getTime() - 30 * 60 * 1000),
-            [Op.lt]: new Date(data.date.getTime() + 30 * 60 * 1000),
+            [Op.gt]: new Date(normalizedDate.getTime() - 30 * 60 * 1000),
+            [Op.lt]: new Date(normalizedDate.getTime() + 30 * 60 * 1000),
           },
         },
       });
@@ -90,7 +130,10 @@ export class ScheduleService {
         );
       }
 
-      return await this.scheduleModel.create(data);
+      return await this.scheduleModel.create({
+        ...data,
+        date: normalizedDate,
+      });
     } catch (error) {
       if (error instanceof UniqueConstraintError) {
         throw new ConflictException(
@@ -105,7 +148,7 @@ export class ScheduleService {
   async findAll(date?: string): Promise<ScheduleResponseDto[]> {
     const where: Record<string, unknown> = {};
     if (date) {
-      const { startDate, endDate } = getUtcDayRange(date);
+      const { startDate, endDate } = getLocalDayRange(date);
 
       where.date = {
         [Op.gte]: startDate,
@@ -156,7 +199,7 @@ export class ScheduleService {
       throw new NotFoundException('Barbeiro não encontrado');
     }
 
-    const { startDate, endDate } = getUtcDayRange(date);
+    const { startDate, endDate } = getLocalDayRange(date);
 
     const schedules = await this.scheduleModel.findAll({
       where: {
@@ -169,7 +212,7 @@ export class ScheduleService {
     });
 
     const bookedSlots = new Set(
-      schedules.map((schedule) => getUtcSlotLabel(schedule.date)),
+      schedules.map((schedule) => getLocalSlotLabel(schedule.date)),
     );
 
     return {
