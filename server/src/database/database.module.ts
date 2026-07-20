@@ -7,10 +7,12 @@ import { UserRole } from '../role/user-role.model';
 import { Barber } from '../barber/barber.model';
 import { Specialty } from '../specialty/specialty.model';
 import { BarberSpecialty } from '../specialty/barber-specialty.model';
+import { DatabaseSeedService } from './seed.service';
 
 @Module({
   imports: [
     ConfigModule,
+    SequelizeModule.forFeature([User, Role, UserRole]),
     SequelizeModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -27,5 +29,6 @@ import { BarberSpecialty } from '../specialty/barber-specialty.model';
       }),
     }),
   ],
+  providers: [DatabaseSeedService],
 })
 export class DatabaseModule {}

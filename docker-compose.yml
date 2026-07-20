@@ -34,6 +34,10 @@ services:
       DB_PASS: ${DB_PASS:-postgres}
       DB_NAME: ${DB_NAME:-clickbeard}
       JWT_SECRET: ${JWT_SECRET:-changeme-local-secret}
+      SEED_ADMIN_ON_START: ${SEED_ADMIN_ON_START:-true}
+      SEED_ADMIN_NAME: ${SEED_ADMIN_NAME:-Administrador}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@clickbeard.local}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-admin123}
     ports:
       - "${SERVER_EXTERNAL_PORT:-3000}:${SERVER_PORT:-3000}"
 

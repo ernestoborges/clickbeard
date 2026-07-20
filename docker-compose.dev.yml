@@ -1,0 +1,72 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ${DB_CONTAINER_NAME:-clickbeard-db}-dev
+    restart: ${RESTART_POLICY:-unless-stopped}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-clickbeard}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${DB_EXTERNAL_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-clickbeard}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  server:
+    image: node:22-alpine
+    working_dir: /app
+    container_name: ${SERVER_CONTAINER_NAME:-clickbeard-server}-dev
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: ${SERVER_PORT:-3000}
+      DB_HOST: ${DB_HOST:-db}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASS: ${DB_PASS:-postgres}
+      DB_NAME: ${DB_NAME:-clickbeard}
+      JWT_SECRET: ${JWT_SECRET:-changeme-local-secret}
+      SEED_ADMIN_ON_START: ${SEED_ADMIN_ON_START:-true}
+      SEED_ADMIN_NAME: ${SEED_ADMIN_NAME:-Administrador}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@clickbeard.local}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-admin123}
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "${SERVER_EXTERNAL_PORT:-3000}:${SERVER_PORT:-3000}"
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+    command: sh -c "npm install && npm run start:dev"
+
+  client:
+    image: node:22-alpine
+    working_dir: /app
+    container_name: ${CLIENT_CONTAINER_NAME:-clickbeard-client}-dev
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on:
+      - server
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      WATCHPACK_POLLING: "true"
+      VITE_PROXY_TARGET: ${VITE_PROXY_TARGET:-http://server:3000}
+    ports:
+      - "${CLIENT_DEV_PORT:-5173}:${CLIENT_DEV_PORT:-5173}"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port ${CLIENT_DEV_PORT:-5173}"
+
+volumes:
+  postgres_data:
