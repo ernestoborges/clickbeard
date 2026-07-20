@@ -15,8 +15,17 @@ export const LoginForm = () => {
   const loginMutation = useLogin();
   const registerMutation = useRegister();
 
+  const setAuthMode = (nextMode: "login" | "register") => {
+    setMode(nextMode);
+    loginMutation.reset();
+    registerMutation.reset();
+  };
+
   const onSubmit = async (data: AuthFormData) => {
     try {
+      loginMutation.reset();
+      registerMutation.reset();
+
       if (mode === "register") {
         await registerMutation.mutateAsync({
           name: data.name,
@@ -59,7 +68,7 @@ export const LoginForm = () => {
         <div className="mb-6 grid grid-cols-2 bg-slate-100 text-lg font-semibold p-1">
           <button
             type="button"
-            onClick={() => setMode("login")}
+            onClick={() => setAuthMode("login")}
             className={`px-3 py-1 text-md transition cursor-pointer ${
               mode === "login"
                 ? "bg-white text-slate-900 shadow-sm"
@@ -70,7 +79,7 @@ export const LoginForm = () => {
           </button>
           <button
             type="button"
-            onClick={() => setMode("register")}
+            onClick={() => setAuthMode("register")}
             className={`px-3 py-1 text-md transition cursor-pointer ${
               mode === "register"
                 ? "bg-white text-slate-900 shadow-sm"

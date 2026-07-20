@@ -1,4 +1,5 @@
 import { getAuthToken } from "../../lib/auth";
+import { getApiErrorMessage, parseResponseBody } from "../../lib/api";
 import type {
   Barber,
   CreateBarberPayload,
@@ -9,36 +10,17 @@ import type {
   UpdateSpecialtyPayload,
 } from "./types";
 
-const getApiErrorMessage = (data: unknown, fallback: string) => {
-  if (!data || typeof data !== "object") {
-    return fallback;
-  }
-
-  const message = (data as { message?: unknown }).message;
-  if (typeof message === "string") {
-    return message;
-  }
-
-  if (Array.isArray(message)) {
-    const messages = message.filter(
-      (item): item is string => typeof item === "string",
-    );
-    if (messages.length > 0) {
-      return messages.join(", ");
-    }
-  }
-
-  return fallback;
-};
-
 export const fetchBarbers = async () => {
   const response = await fetch("/barbers");
+  const data = await parseResponseBody(response);
 
   if (!response.ok) {
-    throw new Error("Não foi possível carregar os barbeiros");
+    throw new Error(
+      getApiErrorMessage(data, "Não foi possível carregar os barbeiros"),
+    );
   }
 
-  return (await response.json()) as Barber[];
+  return data as Barber[];
 };
 
 export const fetchSpecialties = async () => {
@@ -53,11 +35,15 @@ export const fetchSpecialties = async () => {
     },
   });
 
+  const data = await parseResponseBody(response);
+
   if (!response.ok) {
-    throw new Error("Não foi possível carregar especialidades");
+    throw new Error(
+      getApiErrorMessage(data, "Não foi possível carregar especialidades"),
+    );
   }
 
-  return (await response.json()) as Specialty[];
+  return data as Specialty[];
 };
 
 export const createBarber = async (payload: CreateBarberPayload) => {
@@ -75,7 +61,7 @@ export const createBarber = async (payload: CreateBarberPayload) => {
     body: JSON.stringify(payload),
   });
 
-  const data = await response.json().catch(() => null);
+  const data = await parseResponseBody(response);
 
   if (!response.ok) {
     const message =
@@ -108,7 +94,7 @@ export const updateBarber = async (payload: UpdateBarberPayload) => {
     }),
   });
 
-  const data = await response.json().catch(() => null);
+  const data = await parseResponseBody(response);
 
   if (!response.ok) {
     const message =
@@ -136,7 +122,7 @@ export const createSpecialty = async (payload: CreateSpecialtyPayload) => {
     body: JSON.stringify(payload),
   });
 
-  const data = await response.json().catch(() => null);
+  const data = await parseResponseBody(response);
 
   if (!response.ok) {
     throw new Error(
@@ -160,7 +146,7 @@ export const deleteSpecialty = async (payload: DeleteSpecialtyPayload) => {
     },
   });
 
-  const data = await response.json().catch(() => null);
+  const data = await parseResponseBody(response);
 
   if (!response.ok) {
     throw new Error(
@@ -186,7 +172,7 @@ export const updateSpecialty = async (payload: UpdateSpecialtyPayload) => {
     body: JSON.stringify({ name: payload.name }),
   });
 
-  const data = await response.json().catch(() => null);
+  const data = await parseResponseBody(response);
 
   if (!response.ok) {
     throw new Error(

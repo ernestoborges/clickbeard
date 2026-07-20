@@ -1,4 +1,5 @@
 import { getAuthToken } from "../../lib/auth";
+import { getApiErrorMessage, parseResponseBody } from "../../lib/api";
 import type { LoginData, LoginResponse, RegisterData, User } from "./types";
 
 export const loginUser = async (data: LoginData) => {
@@ -8,11 +9,13 @@ export const loginUser = async (data: LoginData) => {
     body: JSON.stringify(data),
   });
 
+  const body = await parseResponseBody(res);
+
   if (!res.ok) {
-    throw new Error("Login falhou");
+    throw new Error(getApiErrorMessage(body, "Login falhou"));
   }
 
-  return (await res.json()) as LoginResponse;
+  return body as LoginResponse;
 };
 
 export const registerUser = async (data: RegisterData) => {
@@ -22,11 +25,13 @@ export const registerUser = async (data: RegisterData) => {
     body: JSON.stringify(data),
   });
 
+  const body = await parseResponseBody(res);
+
   if (!res.ok) {
-    throw new Error("Cadastro falhou");
+    throw new Error(getApiErrorMessage(body, "Cadastro falhou"));
   }
 
-  return res.json();
+  return body;
 };
 
 export const fetchUser = async () => {
@@ -41,9 +46,11 @@ export const fetchUser = async () => {
     },
   });
 
+  const body = await parseResponseBody(res);
+
   if (!res.ok) {
-    throw new Error("Não autenticado");
+    throw new Error(getApiErrorMessage(body, "Não autenticado"));
   }
 
-  return (await res.json()) as User;
+  return body as User;
 };

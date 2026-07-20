@@ -96,6 +96,10 @@ export class AuthService {
   }
 
   async login(email: string, password: string) {
+    if (!email || !password) {
+      throw new UnauthorizedException('Credenciais inválidas');
+    }
+
     const user = await this.userModel.findOne({
       where: { email },
       include: [

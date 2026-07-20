@@ -1,4 +1,5 @@
 import { getAuthToken } from "../../lib/auth";
+import { getApiErrorMessage, parseResponseBody } from "../../lib/api";
 import type { Schedule } from "./types";
 
 type CreateSchedulePayload = {
@@ -18,28 +19,6 @@ type DeleteScheduleResponse = {
   deleted: boolean;
 };
 
-const getApiErrorMessage = (data: unknown, fallback: string) => {
-  if (!data || typeof data !== "object") {
-    return fallback;
-  }
-
-  const message = (data as { message?: unknown }).message;
-  if (typeof message === "string") {
-    return message;
-  }
-
-  if (Array.isArray(message)) {
-    const messages = message.filter(
-      (item): item is string => typeof item === "string",
-    );
-    if (messages.length > 0) {
-      return messages.join(", ");
-    }
-  }
-
-  return fallback;
-};
-
 export const fetchSchedules = async (date: string) => {
   const token = getAuthToken();
   if (!token) {
@@ -54,7 +33,7 @@ export const fetchSchedules = async (date: string) => {
     },
   });
 
-  const data = await response.json().catch(() => null);
+  const data = await parseResponseBody(response);
 
   if (!response.ok) {
     throw new Error(
@@ -78,7 +57,7 @@ export const fetchMySchedules = async (userId: string) => {
     },
   });
 
-  const data = await response.json().catch(() => null);
+  const data = await parseResponseBody(response);
 
   if (!response.ok) {
     throw new Error(
@@ -106,7 +85,7 @@ export const fetchAvailableSlots = async (params: {
     },
   });
 
-  const data = await response.json().catch(() => null);
+  const data = await parseResponseBody(response);
 
   if (!response.ok) {
     throw new Error(
@@ -132,7 +111,7 @@ export const createSchedule = async (payload: CreateSchedulePayload) => {
     body: JSON.stringify(payload),
   });
 
-  const data = await response.json().catch(() => null);
+  const data = await parseResponseBody(response);
 
   if (!response.ok) {
     throw new Error(
@@ -156,7 +135,7 @@ export const deleteSchedule = async (scheduleId: string) => {
     },
   });
 
-  const data = await response.json().catch(() => null);
+  const data = await parseResponseBody(response);
 
   if (!response.ok) {
     throw new Error(
