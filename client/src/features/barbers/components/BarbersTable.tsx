@@ -44,13 +44,13 @@ export const BarbersTable = ({
                 Idade
               </th>
               <th className="sticky top-0 z-10 min-w-36 bg-slate-50 px-4 py-3">
-                Contratacao
+                Contratação
               </th>
               <th className="sticky top-0 z-10 min-w-72 bg-slate-50 px-4 py-3">
                 Especialidades
               </th>
               <th className="sticky top-0 z-10 min-w-28 bg-slate-50 px-4 py-3 text-right">
-                Acoes
+                Ações
               </th>
             </tr>
           </thead>

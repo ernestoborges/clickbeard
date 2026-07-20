@@ -85,7 +85,7 @@ export const MainLayout = () => {
               <button
                 type="button"
                 onClick={() => setIsMenuOpen((prev) => !prev)}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700"
+                className="cursor-pointer border border-slate-300 px-3 py-1.5 text-sm text-slate-700"
               >
                 Menu
               </button>
