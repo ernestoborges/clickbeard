@@ -1,3 +1,4 @@
+import { formatDateTime } from "../../../lib/date";
 import type { Schedule } from "../types";
 
 type CancelScheduleModalProps = {
@@ -6,18 +7,6 @@ type CancelScheduleModalProps = {
   error?: string;
   onClose: () => void;
   onConfirm: () => void;
-};
-
-const formatDateTime = (value: string) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "full",
-    timeStyle: "short",
-  }).format(date);
 };
 
 export const CancelScheduleModal = ({

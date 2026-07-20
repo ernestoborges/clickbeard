@@ -23,12 +23,17 @@ const formatSlotLabel = (minutes: number) => {
 };
 
 const getSlotLabelFromDate = (value: string) => {
+  const timeParts = value.match(/^(?:\d{4}-\d{2}-\d{2})[T\s](\d{2}):(\d{2})/);
+  if (timeParts) {
+    return `${timeParts[1]}:${timeParts[2]}`;
+  }
+
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) {
     return "";
   }
 
-  return formatSlotLabel(date.getHours() * 60 + date.getMinutes());
+  return formatSlotLabel(date.getUTCHours() * 60 + date.getUTCMinutes());
 };
 
 const buildSlotLabels = () => {
