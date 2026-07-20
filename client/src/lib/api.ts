@@ -1,6 +1,6 @@
-export const parseResponseBody = async (
+export const parseResponseBody = async <T>(
   response: Response,
-): Promise<unknown> => {
+): Promise<T | { message: string } | null> => {
   const contentType = response.headers.get("content-type") ?? "";
 
   if (contentType.includes("application/json")) {

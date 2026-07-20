@@ -64,11 +64,9 @@ export const createBarber = async (payload: CreateBarberPayload) => {
   const data = await parseResponseBody(response);
 
   if (!response.ok) {
-    const message =
-      typeof data?.message === "string"
-        ? data.message
-        : "Não foi possível criar o barbeiro";
-    throw new Error(message);
+    throw new Error(
+      getApiErrorMessage(data, "Não foi possível criar o barbeiro"),
+    );
   }
 
   return data as Barber;
@@ -97,11 +95,9 @@ export const updateBarber = async (payload: UpdateBarberPayload) => {
   const data = await parseResponseBody(response);
 
   if (!response.ok) {
-    const message =
-      typeof data?.message === "string"
-        ? data.message
-        : "Não foi possível atualizar o barbeiro";
-    throw new Error(message);
+    throw new Error(
+      getApiErrorMessage(data, "Não foi possível atualizar o barbeiro"),
+    );
   }
 
   return data as Barber;
