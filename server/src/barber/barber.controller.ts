@@ -13,7 +13,6 @@ import { RolesGuard } from '../role/role.guard';
 import { Roles } from '../role/role.decorator';
 import { CreateBarberDto } from './dto/create-barber.dto';
 import { UpdateBarberDto } from './dto/update-barber.dto';
-import { UpdateBarberSpecialtiesDto } from './dto/update-barber-specialties.dto';
 
 @Controller('barbers')
 export class BarberController {
@@ -36,15 +35,5 @@ export class BarberController {
   @Put(':barberId')
   update(@Param('barberId') barberId: string, @Body() data: UpdateBarberDto) {
     return this.barberService.update(barberId, data);
-  }
-
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin')
-  @Put(':barberId/specialties')
-  updateSpecialties(
-    @Param('barberId') barberId: string,
-    @Body() data: UpdateBarberSpecialtiesDto,
-  ) {
-    return this.barberService.updateSpecialties(barberId, data.specialtyIds);
   }
 }

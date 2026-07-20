@@ -34,17 +34,11 @@ export class SpecialtyService {
     return this.specialtyModel.findAll();
   }
 
-  async findOne(id: string) {
+  async update(id: string, data: UpdateSpecialtyDto) {
     const specialty = await this.specialtyModel.findByPk(id);
     if (!specialty) {
       throw new NotFoundException('Especialidade não encontrada');
     }
-
-    return specialty;
-  }
-
-  async update(id: string, data: UpdateSpecialtyDto) {
-    const specialty = await this.findOne(id);
 
     try {
       return await specialty.update(data);
@@ -60,7 +54,11 @@ export class SpecialtyService {
   }
 
   async remove(id: string) {
-    const specialty = await this.findOne(id);
+    const specialty = await this.specialtyModel.findByPk(id);
+    if (!specialty) {
+      throw new NotFoundException('Especialidade não encontrada');
+    }
+
     await specialty.destroy();
 
     return { deleted: true };
